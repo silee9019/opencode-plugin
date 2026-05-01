@@ -6,8 +6,8 @@ import { join, resolve } from "node:path"
  * Respects CLAUDE_CONFIG_DIR env override, defaults to ~/.claude.
  */
 export function getClaudeConfigDir(): string {
-  const envDir = process.env.CLAUDE_CONFIG_DIR
-  if (envDir) return envDir
+  const envDir = process.env.CLAUDE_CONFIG_DIR?.trim()
+  if (envDir) return resolve(envDir)
   return join(homedir(), ".claude")
 }
 

@@ -3,7 +3,7 @@ import { join, basename } from "node:path"
 
 import { parseFrontmatter } from "./utils/frontmatter.js"
 import { getClaudeConfigDir, getOpenCodeConfigDir } from "./utils/config-dir.js"
-import { isMarkdownFile } from "./utils/file-utils.js"
+import { isMarkdownFile, resolveSymlinkAsync } from "./utils/file-utils.js"
 import type { Scope, CommandFrontmatter, LoadedCommand, CommandDefinition } from "./types.js"
 
 /**
@@ -69,10 +69,10 @@ async function loadCommandsFromDir(
   const commands: LoadedCommand[] = []
 
   for (const entry of entries) {
-    // Recurse into subdirectories (namespace prefix)
-    if (entry.isDirectory()) {
+    // Recurse into subdirectories (namespace prefix), including symlinked directories.
+    if (entry.isDirectory() || entry.isSymbolicLink()) {
       if (entry.name.startsWith(".")) continue
-      const subDir = join(commandsDir, entry.name)
+      const subDir = await resolveSymlinkAsync(join(commandsDir, entry.name))
       const subPrefix = prefix ? `${prefix}:${entry.name}` : entry.name
       const subCommands = await loadCommandsFromDir(subDir, scope, visited, subPrefix)
       commands.push(...subCommands)
