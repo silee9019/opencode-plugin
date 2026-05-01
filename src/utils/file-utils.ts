@@ -1,5 +1,4 @@
 import { promises as fs } from "node:fs"
-import { resolve } from "node:path"
 
 /**
  * Check if a directory entry is a non-hidden markdown file.
@@ -16,8 +15,7 @@ export async function resolveSymlinkAsync(filePath: string): Promise<string> {
   try {
     const stats = await fs.lstat(filePath)
     if (stats.isSymbolicLink()) {
-      const linkTarget = await fs.readlink(filePath)
-      return resolve(filePath, "..", linkTarget)
+      return fs.realpath(filePath)
     }
     return filePath
   } catch {
